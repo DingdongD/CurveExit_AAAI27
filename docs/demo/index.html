@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="FPSBench sampling lab: compare real farthest-point sampling sequences and native distance-work counters.">
+  <title>FPSBench | 3D Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">F</span>FPSBench <span class="brand-separator">/</span><span class="brand-sub">3D Lab</span></a>
+    <nav aria-label="Project links">
+      <a href="https://github.com/DingdongD/CurveExit_AAAI27/blob/main/paper/appendix.pdf" target="_blank" rel="noopener"><img src="icons/book-open.svg" alt="">Appendix</a>
+      <a href="https://github.com/DingdongD/CurveExit_AAAI27" target="_blank" rel="noopener"><img src="icons/code-xml.svg" alt="">Source</a>
+    </nav>
+  </header>
+  <main>
+    <section class="heading">
+      <div><div class="eyebrow">CURVEEXIT / FPSBENCH</div><h1>FPSBench 3D Lab</h1></div>
+      <div class="segments modes" role="group" aria-label="Point coloring">
+        <button disabled data-mode="candidates" aria-pressed="true">Candidates</button>
+        <button disabled data-mode="samples" aria-pressed="false">Samples</button>
+        <button disabled data-mode="distance" aria-pressed="false">Distance</button>
+      </div>
+    </section>
+    <div id="error" role="alert" hidden></div>
+    <section class="workspace" aria-label="Sampling comparison" aria-busy="true">
+      <div class="toolbar">
+        <label class="field">Point cloud<select id="dataset" disabled aria-label="Point cloud"></select></label>
+        <div class="cloud-meta"><span><b id="n">512</b> input points</span><span><b id="m">64</b> samples</span><span>Seed <b>42</b></span></div>
+        <div class="view-options"><div class="segments" role="group" aria-label="Camera view"><button disabled data-plane="3d" aria-pressed="true">3D</button><button disabled data-plane="xy" aria-pressed="false">XY</button><button disabled data-plane="xz" aria-pressed="false">XZ</button><button disabled data-plane="yz" aria-pressed="false">YZ</button></div>
+        <label class="toggle"><input disabled id="boxes" type="checkbox" checked>Bounds</label>
+        <label class="toggle"><input disabled id="autorotate" type="checkbox">Rotate</label><label class="toggle"><input disabled id="path" type="checkbox" title="Connect centroids in selection order; this is not the Hilbert traversal curve">Path</label><button disabled class="icon-button" id="camera-reset" title="Reset camera" aria-label="Reset camera"><img src="icons/rotate-ccw.svg" alt=""></button></div>
+      </div>
+      <div class="comparison">
+        <section class="panel panel-a" aria-label="Algorithm A">
+          <div class="panel-heading"><span class="panel-letter">A</span><select id="method-a" aria-label="Algorithm A" disabled></select><span class="method-kind" id="kind-a"></span></div>
+          <div class="metrics"><div><span>3D covering radius</span><strong id="radius-a">--</strong></div><div><span>Overlap with vanilla</span><strong id="overlap-a">--</strong></div><div><span>Selected</span><strong id="selected-a">0 / 64</strong></div></div>
+          <div class="canvas-wrap"><canvas tabindex="0" id="cloud-a" aria-label="Algorithm A interactive three-dimensional point cloud"></canvas><span class="axis-hint">X / Y / Z</span><div class="loading">Loading native traces...</div></div>
+          <div class="work"><div class="work-heading"><span title="Instrumented count for the currently selected prefix; not a browser timing measurement.">Native full-distance work</span><strong id="work-a">--</strong></div><div class="work-track"><i id="bar-a"></i></div><div class="work-detail" id="detail-a">--</div></div>
+        </section>
+        <section class="panel panel-b" aria-label="Algorithm B">
+          <div class="panel-heading"><span class="panel-letter">B</span><select id="method-b" aria-label="Algorithm B" disabled></select><span class="method-kind" id="kind-b"></span></div>
+          <div class="metrics"><div><span>3D covering radius</span><strong id="radius-b">--</strong></div><div><span>Overlap with vanilla</span><strong id="overlap-b">--</strong></div><div><span>Selected</span><strong id="selected-b">0 / 64</strong></div></div>
+          <div class="canvas-wrap"><canvas tabindex="0" id="cloud-b" aria-label="Algorithm B interactive three-dimensional point cloud"></canvas><span class="axis-hint">X / Y / Z</span><div class="loading">Loading native traces...</div></div>
+          <div class="work"><div class="work-heading"><span title="Instrumented count for the currently selected prefix; not a browser timing measurement.">Native full-distance work</span><strong id="work-b">--</strong></div><div class="work-track"><i id="bar-b"></i></div><div class="work-detail" id="detail-b">--</div></div>
+        </section>
+      </div>
+      <div class="transport">
+        <div class="buttons"><button class="icon-button" id="reset" title="Reset" aria-label="Reset" disabled><img src="icons/rotate-ccw.svg" alt=""></button><button class="icon-button" id="back" title="Previous point" aria-label="Previous point" disabled><img src="icons/step-back.svg" alt=""></button><button class="icon-button play" id="play" title="Play" aria-label="Play" disabled><img src="icons/play.svg" alt=""></button><button class="icon-button" id="next" title="Next point" aria-label="Next point" disabled><img src="icons/step-forward.svg" alt=""></button></div>
+        <label class="timeline">Sample <output id="step">0 / 64</output><input id="scrub" type="range" min="0" max="64" value="0" aria-label="Sampling step" disabled></label>
+        <label class="speed">Speed<select disabled id="speed" aria-label="Playback speed"><option value="800">0.5x</option><option value="400" selected>1x</option><option value="200">2x</option><option value="80">5x</option></select></label>
+        <button class="icon-button" id="download" title="Download current comparison" aria-label="Download current comparison" disabled><img src="icons/download.svg" alt=""></button>
+      </div>
+      <div class="legend"><span id="key-input"><i class="unselected"></i>Input cloud</span><span id="key-e"><i></i>Full distance</span><span id="key-b"><i></i>Bit exit</span><span id="key-r"><i></i>Region exit</span><span><i class="chosen-a"></i>A samples</span><span><i class="chosen-b"></i>B samples</span><span><i class="latest"></i>Current centroid</span><span class="status" id="status" aria-live="polite">Loading</span></div>
+    </section>
+    <footer><span>CurveExit <span class="footer-divider">/</span> Hilbert-guided curve-to-bit pruning</span><a href="https://github.com/DingdongD/CurveExit_AAAI27/blob/main/docs/demo/README.md">Trace provenance</a></footer>
+  </main>
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

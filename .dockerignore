@@ -1,0 +1,12 @@
+.git
+.venv
+.pytest_cache
+checkpoints
+build
+*.so
+**/__pycache__
+results
+data
+datasets
+weights
+.env*
